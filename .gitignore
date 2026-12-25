@@ -1,0 +1,12 @@
+# Game files, mods and saves: never commit
+/testdata/
+*.dcx
+userdata00*
+backup00*
+
+# Build output
+bin/
+obj/
+/publish/
+.vs/
+*.user
