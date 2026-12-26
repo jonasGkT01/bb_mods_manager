@@ -13,6 +13,9 @@ public static class TestData
     /// <summary>The archives with the main params below a folder of the test data.</summary>
     public static string[] GameParams(string subfolder) => Find(subfolder, "gameparam.parambnd.dcx");
 
+    /// <summary>The archives with the game texts below a folder of the test data.</summary>
+    public static string[] TextArchives(string subfolder) => Find(subfolder, "*.msgbnd.dcx");
+
     private static string[] Find(string subfolder, params string[] patterns)
     {
         string folder = Path.Combine(Folder, subfolder);
