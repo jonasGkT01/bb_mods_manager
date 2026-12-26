@@ -75,10 +75,18 @@ does not change `mods.json`.
 
 ## Remove leftover items from a save
 
-Close the game and Lantern Engine, then run:
+Close the game and Lantern Engine, then run the command.
+
+In PowerShell:
 
 ```powershell
 .\bb_mods_manager.exe clean_save --save userdata0000
+```
+
+In Ubuntu on Windows (WSL):
+
+```bash
+./bb_mods_manager.exe clean_save --save userdata0000
 ```
 
 The saves are `userdata0000` to `userdata0009`, one per character. The command lists the
