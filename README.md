@@ -105,4 +105,8 @@ any game file or source mod.
 
 Not tested with the game yet.
 
+## License
+
+[MIT](LICENSE). It covers only the code of this project, not game files or mods.
+
 This project was written with AI assistance (Claude Code).
