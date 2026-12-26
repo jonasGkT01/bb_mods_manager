@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- `clean-save` can now remove the listed items, after a checked backup of all the saves. It
+  refuses to run while the game or Lantern Engine is open. `--dry-run` only lists.
 - Added `clean-save`, which lists the items in a save that no longer exist in the game. It
   does not change the save. `config.json` now also has the Lantern Engine path.
 - `merge --out` writes the merged mod to a new folder and checks every file.

@@ -8,14 +8,15 @@ const string Usage = """
     Usage:
       bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --out <new folder>
       bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --dry-run
-      bb_mods_manager clean-save --save userdata0000 [--id <item ID>]
+      bb_mods_manager clean-save --save userdata0000 [--id <item ID>] [--dry-run]
 
     merge: give --mod once per mod, from the top to the lowest. When mods change the same
     thing in different ways, the lowest one wins. With --dry-run nothing is written.
 
     clean-save: lists the items in the save that do not exist in the game with the mods
-    enabled now. To look for certain items instead, give --id once per item. It does not
-    change the save.
+    enabled now, and asks which ones to remove. To look for certain items instead, give
+    --id once per item. All the saves are backed up before a change. With --dry-run nothing
+    is changed.
     """;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -98,6 +99,7 @@ static void CleanSave(string[] options)
 {
     string? name = null;
     var ids = new List<int>();
+    bool dryRun = false;
     for (int i = 0; i < options.Length; i++)
         if (options[i] == "--save" && i + 1 < options.Length && name is null)
             name = options[++i];
@@ -106,6 +108,8 @@ static void CleanSave(string[] options)
             ids.Add(id);
             i++;
         }
+        else if (options[i] == "--dry-run")
+            dryRun = true;
         else
             throw new ArgumentException($"Unexpected option '{options[i]}'.\n\n{Usage}");
     if (name is null)
@@ -119,22 +123,72 @@ static void CleanSave(string[] options)
     foreach (ItemStore store in new[] { save.Inventory, save.Storage })
         Console.WriteLine($"  {store.Place}: {store.MainCount} items in the main list, {store.SecondCount} in the second");
 
+    SavedItem[] items;
     if (ids.Count > 0)
     {
-        PrintItems("Items with the given IDs", save.Goods.Where(item => ids.Contains(item.Id)));
+        items = [.. save.Goods.Where(item => ids.Contains(item.Id))];
+        PrintItems("Items with the given IDs", items);
         PrintList("IDs not in the save", ids.Except(save.Goods.Select(item => item.Id)).Select(id => $"{id}"));
     }
     else
     {
         ActiveParams active = ActiveParams.Load(engine, config.Game);
         Console.WriteLine($"Active gameparam: {active.Source}");
-        PrintItems("Items that do not exist in the game now", save.Goods.Where(item => !active.ItemIds.Contains(item.Id)));
+        items = [.. save.Goods.Where(item => !active.ItemIds.Contains(item.Id))];
+        PrintItems("Items that do not exist in the game now", items);
     }
-    Console.WriteLine("\nThe save was not changed.");
+
+    SavedItem[] chosen = [];
+    if (items.Length > 0 && !dryRun)
+    {
+        SaveCleaner.CheckClosed(FindRunning);
+        chosen = AskItems(items);
+    }
+    if (chosen.Length == 0)
+    {
+        Console.WriteLine("\nThe save was not changed.");
+        return;
+    }
+
+    string backup = SaveCleaner.Clean(engine, path, save, chosen, FindRunning);
+    Console.WriteLine($"\nRemoved and checked: {string.Join(", ", chosen.Select(item => item.Id))}");
+    Console.WriteLine($"Backup of all the saves: {backup}");
+    WarnAboutGameBackup(path, chosen);
+
+    IReadOnlyList<string> FindRunning() => RunningPrograms.Find(engine);
 }
 
-static void PrintItems(string title, IEnumerable<SavedItem> items) =>
-    PrintList(title, items.Select(item => $"{item.Id}, quantity {item.Quantity}, in the {item.Place}"));
+static void PrintItems(string title, SavedItem[] items) =>
+    PrintList(title, items.Select((item, i) => $"{i + 1}. {item.Id}, quantity {item.Quantity}, in the {item.Place}"));
+
+static SavedItem[] AskItems(SavedItem[] items)
+{
+    Console.Write("\nNumbers in the list to remove, separated by spaces, or \"all\". Press Enter to remove none: ");
+    string answer = Console.ReadLine()?.Trim() ?? "";
+    if (answer.Equals("all", StringComparison.OrdinalIgnoreCase))
+        return items;
+    return [.. answer.Split(' ', StringSplitOptions.RemoveEmptyEntries).Distinct().Select(
+        text => int.TryParse(text, out int number) && number >= 1 && number <= items.Length
+            ? items[number - 1]
+            : throw new ArgumentException($"'{text}' is not a number in the list. The save was not changed."))];
+}
+
+// the game keeps its own copy of a save, such as backup0000 for userdata0000
+static void WarnAboutGameBackup(string path, SavedItem[] removed)
+{
+    string copy = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileName(path).Replace("userdata", "backup"));
+    if (!File.Exists(copy))
+        return;
+    try
+    {
+        if (SaveFile.Load(copy).Goods.Any(item => removed.Any(other => other.Id == item.Id)))
+            Console.WriteLine($"Warning: the game's own copy, {Path.GetFileName(copy)}, still has removed items. It was not changed.");
+    }
+    catch (GameFormatException e)
+    {
+        Console.WriteLine($"Warning: the game's own copy, {Path.GetFileName(copy)}, could not be checked. {e.Message}");
+    }
+}
 
 static void PrintReport(ModFolder[] mods, MergeResult result)
 {

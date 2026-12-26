@@ -2,11 +2,11 @@
 
 A command-line tool for Bloodborne mods used with Lantern Engine.
 
-**Status:** in development. `merge` works, but its result is not tested in the game yet.
-`clean-save` only lists items for now.
+**Status:** in development. `merge` and `clean-save` work, but their results
+are not tested in the game yet.
 
 - `merge`: combine several mods that change the same files into one mod.
-- `clean-save`: find items left in a save by an uninstalled mod. Removing them is planned.
+- `clean-save`: remove items left in a save by an uninstalled mod.
 
 ## Requirements
 
@@ -50,9 +50,9 @@ program does not change `mods.json`.
 - The output must be a new folder, outside the original game and the source mods. Every
   file is read back and checked after writing.
 
-## Find leftover items in a save
+## Remove leftover items from a save
 
-Run this in the project folder:
+Close the game and Lantern Engine, then run this in the project folder:
 
 ```powershell
 dotnet run --project src/BbModsManager.Cli -- clean-save --save userdata0000
@@ -60,11 +60,19 @@ dotnet run --project src/BbModsManager.Cli -- clean-save --save userdata0000
 
 The saves are `userdata0000` to `userdata0009`, one per character. The command lists the
 items in the inventory and storage that do not exist in the game with the mods enabled
-now. It does not change the save.
+now, and asks which ones to remove. Press Enter to remove none, or add `--dry-run` to see
+only the list.
+
+Before a change, the whole `savedata` folder is copied to `user\save-backup_<date and time>`
+in the Lantern Engine folder, and the copy is checked. To undo the change, close the game
+and Lantern Engine and copy `savedata` from there back into `user`.
 
 - Items of a mod that is still enabled are not listed. Disable the mod first, or look for
   certain items with `--id 198610`, once per item.
 - Only goods are checked, such as consumables and key items, not weapons, armor or gems.
+- An item that is also used in another part of the save is not removed.
+- The game keeps its own copy of each save, such as `backup0000`. The program does not
+  change it, but warns if it still has the removed items.
 
 ## Build and test
 
@@ -82,7 +90,7 @@ them, those tests are skipped.
 
 To stop using a merged mod, disable it in Lantern Engine, delete its folder and enable the
 original mods again. To remove the program, delete the project folder. It does not change
-any game file, source mod or save.
+any game file or source mod.
 
 ## Tested versions
 

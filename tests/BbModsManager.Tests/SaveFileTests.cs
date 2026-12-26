@@ -5,8 +5,8 @@ namespace BbModsManager.Tests;
 
 public sealed class SaveFileTests : IDisposable
 {
-    private const int InventoryOffset = 0x1004;
-    private const int StorageOffset = 0xA000;
+    internal const int InventoryOffset = 0x1004;
+    internal const int StorageOffset = 0xA000;
     private const int SecondList = 4 + 1984 * 16;
 
     private readonly TempFolder folder = new();
@@ -28,8 +28,8 @@ public sealed class SaveFileTests : IDisposable
         Assert.Equal((3, 1), (read.Inventory.MainCount, read.Inventory.SecondCount));
         Assert.Equal((1, 0), (read.Storage.MainCount, read.Storage.SecondCount));
         Assert.Equal(
-            [new("inventory", 100, 5), new("inventory", 101, 1), new("inventory", 102, 1), new("storage", 100, 600)],
-            read.Goods);
+            [("inventory", 100, 5), ("inventory", 101, 1), ("inventory", 102, 1), ("storage", 100, 600)],
+            read.Goods.Select(item => (item.Place, item.Id, (int)item.Quantity)));
     }
 
     [Fact]
@@ -95,8 +95,9 @@ public sealed class SaveFileTests : IDisposable
         Assert.Equal((472, 33), (save.Inventory.MainCount, save.Inventory.SecondCount));
         Assert.Equal((43, 0), (save.Storage.MainCount, save.Storage.SecondCount));
         Assert.Equal(
-            [new("inventory", 198610, 1), new("inventory", 198611, 1), new("inventory", 198612, 1)],
-            save.Goods.Where(item => !original.Contains(item.Id)).OrderBy(item => item.Id));
+            [("inventory", 198610, 1), ("inventory", 198611, 1), ("inventory", 198612, 1)],
+            save.Goods.Where(item => !original.Contains(item.Id)).OrderBy(item => item.Id)
+                .Select(item => (item.Place, item.Id, (int)item.Quantity)));
     }
 
     [RealFilesFact]
@@ -107,10 +108,10 @@ public sealed class SaveFileTests : IDisposable
                 () => SaveFile.Load(RealSave($"userdata000{i}"))).Message);
     }
 
-    private static string RealSave(string name) => Assert.Single(
+    internal static string RealSave(string name) => Assert.Single(
         Directory.GetFiles(Path.Combine(TestData.Folder, "saves"), name, SearchOption.AllDirectories));
 
-    private static byte[] EmptyLists()
+    internal static byte[] EmptyLists()
     {
         byte[] save = new byte[0x140000];
         WriteEmptyLists(save, InventoryOffset);
@@ -126,7 +127,7 @@ public sealed class SaveFileTests : IDisposable
             Set(save, offset + SecondList + 4 + i * 16 + 4, 0xFFFFFFFF);
     }
 
-    private static void AddGoods(byte[] save, int list, int slot, uint id, uint quantity) =>
+    internal static void AddGoods(byte[] save, int list, int slot, uint id, uint quantity) =>
         AddItem(save, list, slot, 0xB0000000 | id, 0x40000000 | id, quantity);
 
     private static void AddItem(byte[] save, int list, int slot, uint handle, uint id, uint quantity)
@@ -138,5 +139,5 @@ public sealed class SaveFileTests : IDisposable
         Set(save, list, BitConverter.ToUInt32(save, list) + 1);
     }
 
-    private static void Set(byte[] save, int offset, uint value) => BitConverter.GetBytes(value).CopyTo(save, offset);
+    internal static void Set(byte[] save, int offset, uint value) => BitConverter.GetBytes(value).CopyTo(save, offset);
 }
