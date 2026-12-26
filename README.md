@@ -36,17 +36,29 @@ The examples below run in the `publish` folder.
 
 ## Merge mods
 
+In PowerShell:
+
 ```powershell
 .\bb_mods_manager.exe merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --out "C:\path\to\folder"
 ```
+
+In Ubuntu on Windows (WSL):
+
+```bash
+./bb_mods_manager.exe merge --mod 'C:\path\to\Top mod' --mod 'C:\path\to\Lowest mod' --out 'C:\path\to\folder'
+```
+
+In Ubuntu, keep the Windows form of the paths and the single quotes. The program does not
+run on Linux without Windows.
 
 Give `--mod` once per mod, from the top to the lowest. Each folder must contain
 `dvdroot_ps4`, or game folders such as `param`. Use `--dry_run` instead of `--out` to see
 only the report, without writing anything.
 
 The result is one mod that contains everything from the others, in a new folder called
-`all_merged_mods` inside the `--out` folder. To use it, move `all_merged_mods` into the `mods` folder of Lantern Engine, enable it and disable the mods it replaces. The
-program does not change `mods.json`.
+`all_merged_mods` inside the `--out` folder. To use it, move `all_merged_mods` into the
+`mods` folder of Lantern Engine, enable it and disable the mods it replaces. The program
+does not change `mods.json`.
 
 - Params are merged by row and field, and texts by ID, compared with the original game.
 - When mods change the same thing in different ways, the lowest one wins and the report
