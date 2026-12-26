@@ -7,10 +7,16 @@ public static class TestData
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "testdata"));
 
     /// <summary>The param and text archives below a folder of the test data.</summary>
-    public static string[] Archives(string subfolder)
+    public static string[] Archives(string subfolder) =>
+        Find(subfolder, "*parambnd.dcx", "*.paramdefbnd.dcx", "*.msgbnd.dcx");
+
+    /// <summary>The archives with the main params below a folder of the test data.</summary>
+    public static string[] GameParams(string subfolder) => Find(subfolder, "gameparam.parambnd.dcx");
+
+    private static string[] Find(string subfolder, params string[] patterns)
     {
         string folder = Path.Combine(Folder, subfolder);
-        string[] files = new[] { "*parambnd.dcx", "*.paramdefbnd.dcx", "*.msgbnd.dcx" }
+        string[] files = patterns
             .SelectMany(pattern => Directory.GetFiles(folder, pattern, SearchOption.AllDirectories))
             .ToArray();
         Assert.NotEmpty(files);

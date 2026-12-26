@@ -1,5 +1,5 @@
-using System.Buffers.Binary;
 using System.Text;
+using static BbModsManager.Core.Formats.Bytes;
 
 namespace BbModsManager.Core.Formats;
 
@@ -111,16 +111,4 @@ public sealed record Bnd4(ulong Version, IReadOnlyList<BndFile> Files)
     }
 
     private static long Align(long offset) => (offset + DataAlignment - 1) / DataAlignment * DataAlignment;
-
-    private static uint UInt32At(byte[] bytes, int offset) =>
-        BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset));
-
-    private static ulong UInt64At(byte[] bytes, int offset) =>
-        BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(offset));
-
-    private static void SetUInt32(byte[] bytes, int offset, uint value) =>
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
-
-    private static void SetUInt64(byte[] bytes, int offset, ulong value) =>
-        BinaryPrimitives.WriteUInt64LittleEndian(bytes.AsSpan(offset), value);
 }
