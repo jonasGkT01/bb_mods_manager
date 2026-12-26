@@ -23,6 +23,10 @@ public static class FmgMerger
         return new Fmg(merged);
     }
 
+    /// <summary>The number of texts that are added, deleted or different.</summary>
+    public static int CountChanges(Fmg original, Fmg changed) =>
+        original.Texts.Keys.Union(changed.Texts.Keys).Count(id => Entry(original, id) != Entry(changed, id));
+
     // an ID that is not in the list is not the same as an ID with a missing text
     private static (bool Exists, string? Text) Entry(Fmg fmg, int id) =>
         (fmg.Texts.TryGetValue(id, out string? text), text);

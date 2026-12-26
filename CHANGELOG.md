@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Added `merge --dry-run`, which reports what merging mods would give, without writing
+  anything. The path of the original game is read from `config.json`.
 - Added the rules that merge params by row and field, and texts by ID, with tests. When
   mods change the same thing differently, the lowest one wins and the conflict is
   recorded. The program does not use them yet.

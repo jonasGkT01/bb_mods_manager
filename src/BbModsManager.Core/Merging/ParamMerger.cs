@@ -42,6 +42,15 @@ public static class ParamMerger
         return original with { Rows = merged };
     }
 
+    /// <summary>The number of rows that are added, deleted or have different data.</summary>
+    public static int CountChanges(Param original, Param changed)
+    {
+        Dictionary<RowKey, ParamRow> before = RowsByKey(original);
+        Dictionary<RowKey, ParamRow> after = RowsByKey(changed);
+        return before.Keys.Union(after.Keys).Count(
+            key => !SameData(before.GetValueOrDefault(key), after.GetValueOrDefault(key)));
+    }
+
     private static ParamRow? MergeRow(
         string file,
         RowKey key,

@@ -1,3 +1,98 @@
+using System.Text;
 using BbModsManager.Core;
+using BbModsManager.Core.Formats;
+using BbModsManager.Core.Merging;
 
-Console.WriteLine($"{AppInfo.Name} {AppInfo.Version}");
+const string Usage = """
+    Usage:
+      bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --dry-run
+
+    Give --mod once per mod, from the top to the lowest. When mods change the same thing in
+    different ways, the lowest one wins. With --dry-run nothing is written.
+    """;
+
+Console.OutputEncoding = Encoding.UTF8;
+try
+{
+    switch (args)
+    {
+        case []:
+            Console.WriteLine($"{AppInfo.Name} {AppInfo.Version}\n\n{Usage}");
+            return 0;
+        case ["merge", .. string[] options]:
+            Merge(options);
+            return 0;
+        default:
+            throw new ArgumentException($"Unknown command '{args[0]}'.\n\n{Usage}");
+    }
+}
+catch (Exception e) when (e is ArgumentException or GameFormatException or IOException
+    or InvalidDataException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"Error: {e.Message}");
+    return 1;
+}
+
+static void Merge(string[] options)
+{
+    var paths = new List<string>();
+    bool dryRun = false;
+    for (int i = 0; i < options.Length; i++)
+        if (options[i] == "--dry-run")
+            dryRun = true;
+        else if (options[i] == "--mod" && i + 1 < options.Length)
+            paths.Add(options[++i]);
+        else
+            throw new ArgumentException($"Unexpected option '{options[i]}'.\n\n{Usage}");
+
+    if (paths.Count < 2)
+        throw new ArgumentException($"Give at least two mods to merge.\n\n{Usage}");
+    if (!dryRun)
+        throw new ArgumentException("Writing the merged mod is not available yet. Add --dry-run to see the report.");
+
+    Config config = Config.Load(Path.GetFullPath(Config.FileName));
+    ModFolder[] mods = [.. paths.Select(path => ModFolder.Open(path, config.Game))];
+    if (mods.DistinctBy(mod => mod.Name, StringComparer.OrdinalIgnoreCase).Count() < mods.Length)
+        throw new ArgumentException("Two of the mod folders have the same name.");
+
+    PrintReport(mods, ModMerger.Merge(config.Game, mods));
+}
+
+static void PrintReport(ModFolder[] mods, MergeResult result)
+{
+    Console.WriteLine("Mods, from the top to the lowest:");
+    foreach (ModFolder mod in mods)
+        Console.WriteLine($"  {mod.Name} ({mod.GameFiles.Count} game files)");
+
+    MergedFile[] copied = [.. result.Files.Where(file => file.Archive is null && file.Mods.Count > 0)];
+    MergedFile[] merged = [.. result.Files.Where(file => file.Archive is not null)];
+    PrintList("Copied files", copied.Select(file => $"{file.Path} ({file.Mods[^1]})"));
+    PrintList("Same as the original game", result.Files.Where(file => file.Mods.Count == 0).Select(file => file.Path));
+
+    Console.WriteLine($"\nMerged files: {merged.Length}");
+    foreach (MergedFile file in merged)
+    {
+        Console.WriteLine($"  {file.Path}");
+        foreach (MergedPart part in file.Parts)
+            Console.WriteLine(
+                $"    {part.Name}: {string.Join(", ", part.Changes.Select(change => $"{change.Count} changed by {change.Mod}"))}");
+    }
+
+    PrintList("Conflicts", result.Conflicts.Select(conflict =>
+        $"{conflict.File}, {conflict.Item}: changed by {string.Join(", ", conflict.Mods)}. Used: {conflict.Winner}"));
+    PrintList("Left out, not game files", mods.SelectMany(mod => mod.LeftOut.Select(file => $"{mod.Name}: {file}")));
+    PrintList("Items without a name, shown as ?GoodsName? in the game", result.UnnamedItems
+        .GroupBy(item => item.Id, item => item.Language)
+        .Select(item => $"{item.Key}, in: {string.Join(", ", item)}"));
+
+    Console.WriteLine("\nPatches are not merged. Enable the ones your mods need in Lantern Engine.");
+    Console.WriteLine("Dry run: nothing was written.");
+}
+
+static void PrintList(string title, IEnumerable<string> lines)
+{
+    string[] all = [.. lines];
+    Console.WriteLine($"\n{title}: {all.Length}");
+    foreach (string line in all)
+        Console.WriteLine($"  {line}");
+}

@@ -4,6 +4,9 @@
 userdata00*
 backup00*
 
+# Local settings with install paths
+/config.json
+
 # Build output
 bin/
 obj/
