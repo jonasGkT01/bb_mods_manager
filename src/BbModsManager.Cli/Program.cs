@@ -6,16 +6,17 @@ using BbModsManager.Core.Saves;
 
 const string Usage = """
     Usage:
-      bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --out <new folder>
-      bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --dry-run
-      bb_mods_manager clean-save --save userdata0000 [--id <item ID>] [--dry-run]
+      bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --out <folder>
+      bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --dry_run
+      bb_mods_manager clean_save --save userdata0000 [--id <item ID>] [--dry_run]
 
     merge: give --mod once per mod, from the top to the lowest. When mods change the same
-    thing in different ways, the lowest one wins. With --dry-run nothing is written.
+    thing in different ways, the lowest one wins. The merged mod is created in the --out
+    folder and is called all_merged_mods. With --dry_run nothing is written.
 
-    clean-save: lists the items in the save that do not exist in the game with the mods
+    clean_save: lists the items in the save that do not exist in the game with the mods
     enabled now, and asks which ones to remove. To look for certain items instead, give
-    --id once per item. All the saves are backed up before a change. With --dry-run nothing
+    --id once per item. All the saves are backed up before a change. With --dry_run nothing
     is changed.
     """;
 
@@ -30,7 +31,7 @@ try
         case ["merge", .. string[] options]:
             Merge(options);
             return 0;
-        case ["clean-save", .. string[] options]:
+        case ["clean_save", .. string[] options]:
             CleanSave(options);
             return 0;
         default:
@@ -50,19 +51,19 @@ static void Merge(string[] options)
     string? output = null;
     bool dryRun = false;
     for (int i = 0; i < options.Length; i++)
-        if (options[i] == "--dry-run")
+        if (options[i] == "--dry_run")
             dryRun = true;
         else if (options[i] == "--mod" && i + 1 < options.Length)
             paths.Add(options[++i]);
         else if (options[i] == "--out" && i + 1 < options.Length && output is null)
-            output = options[++i];
+            output = Path.Combine(options[++i], ModWriter.ModName);
         else
             throw new ArgumentException($"Unexpected option '{options[i]}'.\n\n{Usage}");
 
     if (paths.Count < 2)
         throw new ArgumentException($"Give at least two mods to merge.\n\n{Usage}");
     if (output is null && !dryRun)
-        throw new ArgumentException($"Give the new folder with --out, or add --dry-run to see only the report.\n\n{Usage}");
+        throw new ArgumentException($"Give the folder for the merged mod with --out, or add --dry_run to see only the report.\n\n{Usage}");
 
     Config config = Config.Load(Path.Combine(AppContext.BaseDirectory, Config.FileName));
     string[] protectedFolders = [GameInstallFolder(config.Game), .. paths];
@@ -108,7 +109,7 @@ static void CleanSave(string[] options)
             ids.Add(id);
             i++;
         }
-        else if (options[i] == "--dry-run")
+        else if (options[i] == "--dry_run")
             dryRun = true;
         else
             throw new ArgumentException($"Unexpected option '{options[i]}'.\n\n{Usage}");

@@ -67,7 +67,7 @@ public static class SaveCleaner
     private static string BackUp(string engineFolder)
     {
         string time = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
-        string backup = Path.Combine(engineFolder, "user", $"save-backup_{time}");
+        string backup = Path.Combine(engineFolder, "user", $"save_backup_{time}");
         string unfinished = backup + ".unfinished";
         if (Path.Exists(backup) || Path.Exists(unfinished))
             throw new IOException($"'{backup}' already exists. Try again.");

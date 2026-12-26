@@ -2,6 +2,9 @@
 
 ## 2026-12-26
 
+- The merged mod is now always called `all_merged_mods`, and `--out` is the folder where it
+  is created.
+- Names now use `_` instead of `-`: `clean_save`, `--dry_run` and `save_backup_<date and time>`.
 - `dotnet publish` now builds one `bb_mods_manager.exe` that runs without .NET installed.
   The program reads `config.json` from its own folder.
 - `clean-save` can now remove the listed items, after a checked backup of all the saves. It

@@ -5,21 +5,21 @@ A command-line tool for Bloodborne mods used with Lantern Engine.
 **Status:** both commands work, but their results are not tested in the game yet.
 
 - `merge`: combine several mods that change the same files into one mod.
-- `clean-save`: remove items left in a save by an uninstalled mod.
+- `clean_save`: remove items left in a save by an uninstalled mod.
 
 ## Requirements
 
 - Windows
 - .NET 10 SDK, only to build the program
 - The files of the original game
-- Lantern Engine, for `clean-save`
+- Lantern Engine, for `clean_save`
 
 ## Set up
 
 Copy `config.example.json` to `config.json` in the project folder and write your paths in
 it, with double backslashes. Git ignores `config.json`.
 - `game`: the `dvdroot_ps4` folder of the original game.
-- `engine`: the Lantern Engine folder, which contains `mods.json`. Only `clean-save` needs
+- `engine`: the Lantern Engine folder, which contains `mods.json`. Only `clean_save` needs
   it.
 
 Then build the program in the project folder:
@@ -37,15 +37,15 @@ The examples below run in the `publish` folder.
 ## Merge mods
 
 ```powershell
-.\bb_mods_manager.exe merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --out "C:\path\to\My merged mod"
+.\bb_mods_manager.exe merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --out "C:\path\to\folder"
 ```
 
 Give `--mod` once per mod, from the top to the lowest. Each folder must contain
-`dvdroot_ps4`, or game folders such as `param`. Use `--dry-run` instead of `--out` to see
+`dvdroot_ps4`, or game folders such as `param`. Use `--dry_run` instead of `--out` to see
 only the report, without writing anything.
 
-The result is one mod that contains everything from the others. To use it, move its folder
-into the `mods` folder of Lantern Engine, enable it and disable the mods it replaces. The
+The result is one mod that contains everything from the others, in a new folder called
+`all_merged_mods` inside the `--out` folder. To use it, move `all_merged_mods` into the `mods` folder of Lantern Engine, enable it and disable the mods it replaces. The
 program does not change `mods.json`.
 
 - Params are merged by row and field, and texts by ID, compared with the original game.
@@ -56,23 +56,24 @@ program does not change `mods.json`.
 - The report lists new items without a name in some language. The game shows them as
   `?GoodsName?`.
 - Patches are not merged. Enable the ones your mods need in Lantern Engine.
-- The output must be a new folder, outside the original game and the source mods. Every
-  file is read back and checked after writing.
+- The `--out` folder must exist, outside the original game and the source mods. An existing
+  `all_merged_mods` is never overwritten: move or delete it before merging again.
+- Every file is read back and checked after writing.
 
 ## Remove leftover items from a save
 
 Close the game and Lantern Engine, then run:
 
 ```powershell
-.\bb_mods_manager.exe clean-save --save userdata0000
+.\bb_mods_manager.exe clean_save --save userdata0000
 ```
 
 The saves are `userdata0000` to `userdata0009`, one per character. The command lists the
 items in the inventory and storage that do not exist in the game with the mods enabled
-now, and asks which ones to remove. Press Enter to remove none, or add `--dry-run` to see
+now, and asks which ones to remove. Press Enter to remove none, or add `--dry_run` to see
 only the list.
 
-Before a change, the whole `savedata` folder is copied to `user\save-backup_<date and time>`
+Before a change, the whole `savedata` folder is copied to `user\save_backup_<date and time>`
 in the Lantern Engine folder, and the copy is checked. To undo the change, close the game
 and Lantern Engine and copy `savedata` from there back into `user`.
 

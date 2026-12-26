@@ -170,7 +170,7 @@ public sealed class SaveCleanerTests : IDisposable
     {
         Assert.Equal(data, File.ReadAllBytes(path));
         Assert.Equal(["backup0000", "userdata0000"], Names(Path.GetDirectoryName(path)!));
-        Assert.Equal(backups, Directory.GetDirectories(Path.Combine(folder.Path, "user"), "save-backup_*").Length);
+        Assert.Equal(backups, Directory.GetDirectories(Path.Combine(folder.Path, "user"), "save_backup_*").Length);
     }
 
     private static IEnumerable<string?> Names(string path) => Directory.GetFiles(path).Select(Path.GetFileName).Order();

@@ -5,12 +5,15 @@ namespace BbModsManager.Core.Merging;
 /// <summary>Writes a merged mod to a new folder.</summary>
 public static class ModWriter
 {
+    /// <summary>The name of the folder of every merged mod.</summary>
+    public const string ModName = "all_merged_mods";
+
     /// <summary>Stops if the output exists or is inside a folder that must not change.</summary>
     public static void CheckOutput(string output, IEnumerable<string> protectedFolders)
     {
         output = FullPath(output);
         if (Path.Exists(output))
-            throw new IOException($"'{output}' already exists. Choose a new folder.");
+            throw new IOException($"'{output}' already exists. Move or delete it, or choose another folder.");
         if (!Directory.Exists(Path.GetDirectoryName(output)))
             throw new DirectoryNotFoundException($"The folder that should contain '{output}' does not exist.");
         foreach (string folder in protectedFolders.Select(FullPath))
