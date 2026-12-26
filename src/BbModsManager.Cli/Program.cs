@@ -64,7 +64,7 @@ static void Merge(string[] options)
     if (output is null && !dryRun)
         throw new ArgumentException($"Give the new folder with --out, or add --dry-run to see only the report.\n\n{Usage}");
 
-    Config config = Config.Load(Path.GetFullPath(Config.FileName));
+    Config config = Config.Load(Path.Combine(AppContext.BaseDirectory, Config.FileName));
     string[] protectedFolders = [GameInstallFolder(config.Game), .. paths];
     if (output is not null)
         ModWriter.CheckOutput(output, protectedFolders);
@@ -115,7 +115,7 @@ static void CleanSave(string[] options)
     if (name is null)
         throw new ArgumentException($"Give the save with --save.\n\n{Usage}");
 
-    Config config = Config.Load(Path.GetFullPath(Config.FileName));
+    Config config = Config.Load(Path.Combine(AppContext.BaseDirectory, Config.FileName));
     string engine = config.RequireEngine();
     string path = SaveFile.Find(engine, name);
     SaveFile save = SaveFile.Load(path);

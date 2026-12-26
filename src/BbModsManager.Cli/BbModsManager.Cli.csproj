@@ -12,4 +12,22 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- "dotnet publish" builds one program that runs without .NET installed -->
+  <PropertyGroup>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishDir>..\..\publish\</PublishDir>
+    <DebugType>none</DebugType>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <!-- the program reads its settings from the file next to it -->
+  <ItemGroup>
+    <None Include="..\..\config.json" Condition="Exists('..\..\config.json')" Link="config.json"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
 </Project>

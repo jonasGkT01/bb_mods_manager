@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- `dotnet publish` now builds one `bb_mods_manager.exe` that runs without .NET installed.
+  The program reads `config.json` from its own folder.
 - `clean-save` can now remove the listed items, after a checked backup of all the saves. It
   refuses to run while the game or Lantern Engine is open. `--dry-run` only lists.
 - Added `clean-save`, which lists the items in a save that no longer exist in the game. It

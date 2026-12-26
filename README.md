@@ -2,8 +2,7 @@
 
 A command-line tool for Bloodborne mods used with Lantern Engine.
 
-**Status:** in development. `merge` and `clean-save` work, but their results
-are not tested in the game yet.
+**Status:** both commands work, but their results are not tested in the game yet.
 
 - `merge`: combine several mods that change the same files into one mod.
 - `clean-save`: remove items left in a save by an uninstalled mod.
@@ -11,7 +10,7 @@ are not tested in the game yet.
 ## Requirements
 
 - Windows
-- .NET 10 SDK, to build the program
+- .NET 10 SDK, only to build the program
 - The files of the original game
 - Lantern Engine, for `clean-save`
 
@@ -23,12 +22,22 @@ it, with double backslashes. Git ignores `config.json`.
 - `engine`: the Lantern Engine folder, which contains `mods.json`. Only `clean-save` needs
   it.
 
-## Merge mods
-
-Run this in the project folder:
+Then build the program in the project folder:
 
 ```powershell
-dotnet run --project src/BbModsManager.Cli -- merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --out "C:\path\to\My merged mod"
+dotnet publish src/BbModsManager.Cli
+```
+
+This creates `publish\bb_mods_manager.exe`, which runs without .NET installed, and copies
+`config.json` next to it. The program reads that copy, so to change a path later, edit it
+there or build again. You can move the two files together to another folder.
+
+The examples below run in the `publish` folder.
+
+## Merge mods
+
+```powershell
+.\bb_mods_manager.exe merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --out "C:\path\to\My merged mod"
 ```
 
 Give `--mod` once per mod, from the top to the lowest. Each folder must contain
@@ -52,10 +61,10 @@ program does not change `mods.json`.
 
 ## Remove leftover items from a save
 
-Close the game and Lantern Engine, then run this in the project folder:
+Close the game and Lantern Engine, then run:
 
 ```powershell
-dotnet run --project src/BbModsManager.Cli -- clean-save --save userdata0000
+.\bb_mods_manager.exe clean-save --save userdata0000
 ```
 
 The saves are `userdata0000` to `userdata0009`, one per character. The command lists the
