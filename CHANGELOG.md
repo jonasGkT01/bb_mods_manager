@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- `merge --out` writes the merged mod to a new folder and checks every file.
 - Added `merge --dry-run`, which reports what merging mods would give, without writing
   anything. The path of the original game is read from `config.json`.
 - Added the rules that merge params by row and field, and texts by ID, with tests. When

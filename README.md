@@ -2,7 +2,7 @@
 
 A command-line tool for Bloodborne mods used with Lantern Engine.
 
-**Status:** in development. For now, `merge` only shows a report and writes nothing.
+**Status:** in development. `merge` works, but its result is not tested in the game yet.
 
 - `merge`: combine several mods that change the same files into one mod.
 - `clean-save` (planned): remove items left in a save by an uninstalled mod.
@@ -24,11 +24,16 @@ of the `dvdroot_ps4` folder of the original game, with double backslashes. Git i
 Run this in the project folder:
 
 ```powershell
-dotnet run --project src/BbModsManager.Cli -- merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --dry-run
+dotnet run --project src/BbModsManager.Cli -- merge --mod "C:\path\to\Top mod" --mod "C:\path\to\Lowest mod" --out "C:\path\to\My merged mod"
 ```
 
 Give `--mod` once per mod, from the top to the lowest. Each folder must contain
-`dvdroot_ps4`, or game folders such as `param`.
+`dvdroot_ps4`, or game folders such as `param`. Use `--dry-run` instead of `--out` to see
+only the report, without writing anything.
+
+The result is one mod that contains everything from the others. To use it, move its folder
+into the `mods` folder of Lantern Engine, enable it and disable the mods it replaces. The
+program does not change `mods.json`.
 
 - Params are merged by row and field, and texts by ID, compared with the original game.
 - When mods change the same thing in different ways, the lowest one wins and the report
@@ -38,6 +43,8 @@ Give `--mod` once per mod, from the top to the lowest. Each folder must contain
 - The report lists new items without a name in some language. The game shows them as
   `?GoodsName?`.
 - Patches are not merged. Enable the ones your mods need in Lantern Engine.
+- The output must be a new folder, outside the original game and the source mods. Every
+  file is read back and checked after writing.
 
 ## Build and test
 
@@ -53,7 +60,9 @@ them, those tests are skipped.
 
 ## Uninstall
 
-Delete the project folder. The program does not change any game file, mod or save yet.
+To stop using a merged mod, disable it in Lantern Engine, delete its folder and enable the
+original mods again. To remove the program, delete the project folder. It does not change
+any game file, source mod or save.
 
 ## Tested versions
 

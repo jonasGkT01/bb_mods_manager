@@ -5,6 +5,7 @@ using BbModsManager.Core.Merging;
 
 const string Usage = """
     Usage:
+      bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --out <new folder>
       bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --dry-run
 
     Give --mod once per mod, from the top to the lowest. When mods change the same thing in
@@ -36,26 +37,52 @@ catch (Exception e) when (e is ArgumentException or GameFormatException or IOExc
 static void Merge(string[] options)
 {
     var paths = new List<string>();
+    string? output = null;
     bool dryRun = false;
     for (int i = 0; i < options.Length; i++)
         if (options[i] == "--dry-run")
             dryRun = true;
         else if (options[i] == "--mod" && i + 1 < options.Length)
             paths.Add(options[++i]);
+        else if (options[i] == "--out" && i + 1 < options.Length && output is null)
+            output = options[++i];
         else
             throw new ArgumentException($"Unexpected option '{options[i]}'.\n\n{Usage}");
 
     if (paths.Count < 2)
         throw new ArgumentException($"Give at least two mods to merge.\n\n{Usage}");
-    if (!dryRun)
-        throw new ArgumentException("Writing the merged mod is not available yet. Add --dry-run to see the report.");
+    if (output is null && !dryRun)
+        throw new ArgumentException($"Give the new folder with --out, or add --dry-run to see only the report.\n\n{Usage}");
 
     Config config = Config.Load(Path.GetFullPath(Config.FileName));
+    string[] protectedFolders = [GameInstallFolder(config.Game), .. paths];
+    if (output is not null)
+        ModWriter.CheckOutput(output, protectedFolders);
+
     ModFolder[] mods = [.. paths.Select(path => ModFolder.Open(path, config.Game))];
     if (mods.DistinctBy(mod => mod.Name, StringComparer.OrdinalIgnoreCase).Count() < mods.Length)
         throw new ArgumentException("Two of the mod folders have the same name.");
 
-    PrintReport(mods, ModMerger.Merge(config.Game, mods));
+    MergeResult result = ModMerger.Merge(config.Game, mods);
+    PrintReport(mods, result);
+    if (dryRun || output is null)
+    {
+        Console.WriteLine("Dry run: nothing was written.");
+        return;
+    }
+
+    ModWriter.Write(result, output, protectedFolders);
+    Console.WriteLine($"\nWritten and checked: {Path.GetFullPath(output)} ({result.Files.Count} files)");
+    Console.WriteLine("Move this folder into the mods folder of Lantern Engine and disable the mods it replaces.");
+}
+
+// dvdroot_ps4 is only a part of the game, so protect the whole folder that contains it
+static string GameInstallFolder(string game)
+{
+    string folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(game));
+    return Path.GetFileName(folder).Equals(ModFolder.GameRoot, StringComparison.OrdinalIgnoreCase)
+        ? Path.GetDirectoryName(folder)!
+        : folder;
 }
 
 static void PrintReport(ModFolder[] mods, MergeResult result)
@@ -86,7 +113,6 @@ static void PrintReport(ModFolder[] mods, MergeResult result)
         .Select(item => $"{item.Key}, in: {string.Join(", ", item)}"));
 
     Console.WriteLine("\nPatches are not merged. Enable the ones your mods need in Lantern Engine.");
-    Console.WriteLine("Dry run: nothing was written.");
 }
 
 static void PrintList(string title, IEnumerable<string> lines)
