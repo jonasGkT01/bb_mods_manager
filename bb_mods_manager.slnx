@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BbModsManager.Cli/BbModsManager.Cli.csproj" />
+    <Project Path="src/BbModsManager.Core/BbModsManager.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BbModsManager.Tests/BbModsManager.Tests.csproj" />
+  </Folder>
+</Solution>
