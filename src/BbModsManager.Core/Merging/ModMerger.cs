@@ -26,7 +26,7 @@ public sealed class ModMerger
     private const string ItemParam = "EquipParamGoods";
     private const string ItemNames = "アイテム名";
 
-    private static readonly string GameParamPath = Path.Combine("param", "gameparam", "gameparam.parambnd.dcx");
+    internal static readonly string GameParamPath = Path.Combine("param", "gameparam", "gameparam.parambnd.dcx");
     private static readonly string DefinitionsPath = Path.Combine("paramdef", "paramdef.paramdefbnd.dcx");
 
     private readonly string gameFolder;
@@ -171,9 +171,10 @@ public sealed class ModMerger
         }
 
         static bool IsAt(MergedFile file, string path) => file.Path.Equals(path, StringComparison.OrdinalIgnoreCase);
-
-        static IEnumerable<int> ItemIds(Bnd4 archive) => Param.Read(Part(archive, ItemParam)).Rows.Select(row => row.Id);
     }
+
+    internal static IEnumerable<int> ItemIds(Bnd4 gameParam) =>
+        Param.Read(Part(gameParam, ItemParam)).Rows.Select(row => row.Id);
 
     private static byte[] Part(Bnd4 archive, string name) =>
         archive.Files.SingleOrDefault(file => ShortName(file) == name)?.Data
@@ -181,7 +182,7 @@ public sealed class ModMerger
 
     private static string ShortName(BndFile file) => Path.GetFileNameWithoutExtension(file.Name);
 
-    private static Bnd4 ReadArchive(string path)
+    internal static Bnd4 ReadArchive(string path)
     {
         try
         {

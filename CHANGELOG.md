@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Added `clean-save`, which lists the items in a save that no longer exist in the game. It
+  does not change the save. `config.json` now also has the Lantern Engine path.
 - `merge --out` writes the merged mod to a new folder and checks every file.
 - Added `merge --dry-run`, which reports what merging mods would give, without writing
   anything. The path of the original game is read from `config.json`.

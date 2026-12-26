@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace BbModsManager.Core;
 
 /// <summary>The install paths of the user, kept in one file.</summary>
-public sealed record Config(string Game)
+public sealed record Config(string Game, string? Engine)
 {
     public const string FileName = "config.json";
 
@@ -30,4 +30,11 @@ public sealed record Config(string Game)
                 $"'{config.Game}' is not the dvdroot_ps4 folder of the original game. Check \"game\" in '{path}'.");
         return config;
     }
+
+    /// <summary>The folder of Lantern Engine, which only some commands need.</summary>
+    public string RequireEngine() =>
+        Engine is not null && File.Exists(Path.Combine(Engine, "mods.json"))
+            ? Engine
+            : throw new DirectoryNotFoundException(
+                $"\"engine\" in {FileName} must be the folder of Lantern Engine that contains mods.json.");
 }

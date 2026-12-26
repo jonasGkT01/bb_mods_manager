@@ -3,21 +3,25 @@
 A command-line tool for Bloodborne mods used with Lantern Engine.
 
 **Status:** in development. `merge` works, but its result is not tested in the game yet.
+`clean-save` only lists items for now.
 
 - `merge`: combine several mods that change the same files into one mod.
-- `clean-save` (planned): remove items left in a save by an uninstalled mod.
+- `clean-save`: find items left in a save by an uninstalled mod. Removing them is planned.
 
 ## Requirements
 
 - Windows
 - .NET 10 SDK, to build the program
 - The files of the original game
+- Lantern Engine, for `clean-save`
 
 ## Set up
 
-Copy `config.example.json` to `config.json` in the project folder. In it, write the path
-of the `dvdroot_ps4` folder of the original game, with double backslashes. Git ignores
-`config.json`.
+Copy `config.example.json` to `config.json` in the project folder and write your paths in
+it, with double backslashes. Git ignores `config.json`.
+- `game`: the `dvdroot_ps4` folder of the original game.
+- `engine`: the Lantern Engine folder, which contains `mods.json`. Only `clean-save` needs
+  it.
 
 ## Merge mods
 
@@ -45,6 +49,22 @@ program does not change `mods.json`.
 - Patches are not merged. Enable the ones your mods need in Lantern Engine.
 - The output must be a new folder, outside the original game and the source mods. Every
   file is read back and checked after writing.
+
+## Find leftover items in a save
+
+Run this in the project folder:
+
+```powershell
+dotnet run --project src/BbModsManager.Cli -- clean-save --save userdata0000
+```
+
+The saves are `userdata0000` to `userdata0009`, one per character. The command lists the
+items in the inventory and storage that do not exist in the game with the mods enabled
+now. It does not change the save.
+
+- Items of a mod that is still enabled are not listed. Disable the mod first, or look for
+  certain items with `--id 198610`, once per item.
+- Only goods are checked, such as consumables and key items, not weapons, armor or gems.
 
 ## Build and test
 

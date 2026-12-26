@@ -2,14 +2,20 @@ using System.Text;
 using BbModsManager.Core;
 using BbModsManager.Core.Formats;
 using BbModsManager.Core.Merging;
+using BbModsManager.Core.Saves;
 
 const string Usage = """
     Usage:
       bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --out <new folder>
       bb_mods_manager merge --mod <top mod folder> --mod <lowest mod folder> --dry-run
+      bb_mods_manager clean-save --save userdata0000 [--id <item ID>]
 
-    Give --mod once per mod, from the top to the lowest. When mods change the same thing in
-    different ways, the lowest one wins. With --dry-run nothing is written.
+    merge: give --mod once per mod, from the top to the lowest. When mods change the same
+    thing in different ways, the lowest one wins. With --dry-run nothing is written.
+
+    clean-save: lists the items in the save that do not exist in the game with the mods
+    enabled now. To look for certain items instead, give --id once per item. It does not
+    change the save.
     """;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -22,6 +28,9 @@ try
             return 0;
         case ["merge", .. string[] options]:
             Merge(options);
+            return 0;
+        case ["clean-save", .. string[] options]:
+            CleanSave(options);
             return 0;
         default:
             throw new ArgumentException($"Unknown command '{args[0]}'.\n\n{Usage}");
@@ -84,6 +93,48 @@ static string GameInstallFolder(string game)
         ? Path.GetDirectoryName(folder)!
         : folder;
 }
+
+static void CleanSave(string[] options)
+{
+    string? name = null;
+    var ids = new List<int>();
+    for (int i = 0; i < options.Length; i++)
+        if (options[i] == "--save" && i + 1 < options.Length && name is null)
+            name = options[++i];
+        else if (options[i] == "--id" && i + 1 < options.Length && int.TryParse(options[i + 1], out int id))
+        {
+            ids.Add(id);
+            i++;
+        }
+        else
+            throw new ArgumentException($"Unexpected option '{options[i]}'.\n\n{Usage}");
+    if (name is null)
+        throw new ArgumentException($"Give the save with --save.\n\n{Usage}");
+
+    Config config = Config.Load(Path.GetFullPath(Config.FileName));
+    string engine = config.RequireEngine();
+    string path = SaveFile.Find(engine, name);
+    SaveFile save = SaveFile.Load(path);
+    Console.WriteLine($"Save: {path}");
+    foreach (ItemStore store in new[] { save.Inventory, save.Storage })
+        Console.WriteLine($"  {store.Place}: {store.MainCount} items in the main list, {store.SecondCount} in the second");
+
+    if (ids.Count > 0)
+    {
+        PrintItems("Items with the given IDs", save.Goods.Where(item => ids.Contains(item.Id)));
+        PrintList("IDs not in the save", ids.Except(save.Goods.Select(item => item.Id)).Select(id => $"{id}"));
+    }
+    else
+    {
+        ActiveParams active = ActiveParams.Load(engine, config.Game);
+        Console.WriteLine($"Active gameparam: {active.Source}");
+        PrintItems("Items that do not exist in the game now", save.Goods.Where(item => !active.ItemIds.Contains(item.Id)));
+    }
+    Console.WriteLine("\nThe save was not changed.");
+}
+
+static void PrintItems(string title, IEnumerable<SavedItem> items) =>
+    PrintList(title, items.Select(item => $"{item.Id}, quantity {item.Quantity}, in the {item.Place}"));
 
 static void PrintReport(ModFolder[] mods, MergeResult result)
 {

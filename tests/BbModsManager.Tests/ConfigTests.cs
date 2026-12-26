@@ -36,5 +36,19 @@ public sealed class ConfigTests : IDisposable
         Assert.Throws<DirectoryNotFoundException>(
             () => Load(JsonSerializer.Serialize(new { game = folder.Path })));
 
+    [Fact]
+    public void EnginePathIsNeededOnlyWhenRequired()
+    {
+        string game = Path.Combine(folder.Path, "game");
+        string engine = Path.Combine(folder.Path, "engine");
+        folder.Write(@"game\param\file", []);
+        folder.Write(@"engine\file", []);
+
+        Assert.Throws<DirectoryNotFoundException>(() => Load(JsonSerializer.Serialize(new { game })).RequireEngine());
+        Assert.Throws<DirectoryNotFoundException>(() => Load(JsonSerializer.Serialize(new { game, engine })).RequireEngine());
+        folder.Write(@"engine\mods.json", []);
+        Assert.Equal(engine, Load(JsonSerializer.Serialize(new { game, engine })).RequireEngine());
+    }
+
     private Config Load(string json) => Config.Load(folder.Write("config.json", Encoding.UTF8.GetBytes(json)));
 }
