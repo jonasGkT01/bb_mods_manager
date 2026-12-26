@@ -2,7 +2,8 @@
 
 A command-line tool for Bloodborne mods used with Lantern Engine.
 
-**Status:** both commands work, but their results are not tested in the game yet.
+**Status:** `merge` is tested in the game. `clean_save` is tested only on copies of a
+save, not in the game yet.
 
 - `merge`: combine several mods that change the same files into one mod.
 - `clean_save`: remove items left in a save by an uninstalled mod.
@@ -116,7 +117,13 @@ any game file or source mod.
 
 ## Tested versions
 
-Not tested with the game yet.
+Bloodborne 1.09 (CUSA03173) with Lantern Engine 0.9.43:
+- `merge`: tested in a short session with Normal Amount of Grinding 1.1 and Hunter's
+  Tempest 2.0.1. The changes of both mods work.
+- `clean_save`: not tested in the game yet.
+
+Hunter's Tempest makes rain only while you carry its item Rain-awaiting Arcane Remnant,
+sold in the messengers' shop.
 
 ## License
 
