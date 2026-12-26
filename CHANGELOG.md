@@ -2,6 +2,9 @@
 
 ## 2026-12-26
 
+- `clean_save` now also checks the mods loader switch of Lantern Engine. Before, with the
+  loader off, it could still count a mod as enabled and list none of its items. When it
+  finds no items while a mod is enabled, it now says so.
 - The merged mod is now always called `all_merged_mods`, and `--out` is the folder where it
   is created.
 - Names now use `_` instead of `-`: `clean_save`, `--dry_run` and `save_backup_<date and time>`.

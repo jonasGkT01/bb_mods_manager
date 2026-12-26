@@ -133,10 +133,16 @@ static void CleanSave(string[] options)
     }
     else
     {
-        ActiveParams active = ActiveParams.Load(engine, config.Game);
+        string settings = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Lantern Engine", "settings.json");
+        ActiveParams active = ActiveParams.Load(engine, settings, config.Game);
         Console.WriteLine($"Active gameparam: {active.Source}");
         items = [.. save.Goods.Where(item => !active.ItemIds.Contains(item.Id))];
         PrintItems("Items that do not exist in the game now", items);
+        if (items.Length == 0 && active.Source != ActiveParams.OriginalGame)
+            Console.WriteLine(
+                $"\nThe mod '{active.Source}' is enabled, so its items count as existing. "
+                + "To remove them, disable it in Lantern Engine first.");
     }
 
     SavedItem[] chosen = [];

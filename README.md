@@ -98,8 +98,10 @@ Before a change, the whole `savedata` folder is copied to `user\save_backup_<dat
 in the Lantern Engine folder, and the copy is checked. To undo the change, close the game
 and Lantern Engine and copy `savedata` from there back into `user`.
 
-- Items of a mod that is still enabled are not listed. Disable the mod first, or look for
-  certain items with `--id 198610`, once per item.
+- Items of a mod that is still enabled are not listed. Disable the mod or the mods loader
+  first, or look for certain items with `--id 198610`, once per item.
+- The mods loader switch is read from `%APPDATA%\Lantern Engine\settings.json`, and the
+  switch of each mod from `mods.json`. Neither file is changed.
 - Only goods are checked, such as consumables and key items, not weapons, armor or gems.
 - An item that is also used in another part of the save is not removed.
 - The game keeps its own copy of each save, such as `backup0000`. The program does not
