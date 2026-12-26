@@ -2,6 +2,9 @@
 
 ## 2026-12-26
 
+- Added the rules that merge params by row and field, and texts by ID, with tests. When
+  mods change the same thing differently, the lowest one wins and the conflict is
+  recorded. The program does not use them yet.
 - Added reading and writing of FMG game texts, with tests. The program does not use them
   yet.
 - Added reading and writing of params, with tests. The program does not use them yet.
