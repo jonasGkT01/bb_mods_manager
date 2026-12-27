@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27
+
+- The license is now the GNU GPL, version 3 or later, instead of MIT.
+
 ## 2026-12-26
 
 - `clean_save` now also checks the mods loader switch of Lantern Engine. Before, with the

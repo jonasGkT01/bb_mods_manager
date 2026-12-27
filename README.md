@@ -137,6 +137,12 @@ sold in the messengers' shop.
 
 ## License
 
-[MIT](LICENSE). It covers only the code of this project, not game files or mods.
+Copyright (C) 2026 Jonas Salvalaggio
+
+This program is free software under the [GNU General Public License](LICENSE), version 3
+or later. It comes without any warranty. If you publish a program based on this code, you
+must share its source code under the same license.
+
+The license covers only the code of this project, not game files, mods or merged mods.
 
 This project was written with AI assistance (Claude Code).
