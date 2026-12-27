@@ -1,6 +1,8 @@
 # bb_mods_manager
 
-A command-line tool for Bloodborne mods used with Lantern Engine.
+A command-line tool for Bloodborne mods used with
+[Lantern Engine](https://github.com/Awakenchan/LanternEngine). It lets you use several mods
+that change the same files, and cleans your saves after you remove a mod.
 
 **Status:** both commands are tested in the game, with one pair of mods.
 
